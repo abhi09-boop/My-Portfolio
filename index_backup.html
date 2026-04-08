@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Sequence Portfolio</title>
+    <script src="https://cdn.jsdelivr.net/npm/TagCloud@2.2.0/dist/TagCloud.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 
+         * The Canvas is placed fixed perfectly in the background
+         */
+        #sequenceCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            /* Minor gradient overlay for text readability */
+            mask-image: linear-gradient(rgba(0,0,0,1), rgba(0,0,0,0.4));
+            -webkit-mask-image: linear-gradient(rgba(0,0,0,1), rgba(0,0,0,0.4));
+        }
+
+        /* Content wrappers */
+        .content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        /* Each section layout */
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 6rem 2rem;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Fade-up animations for individual elements */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            will-change: opacity, transform;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* TagCloud Styles */
+        .tagcloud-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        .tagcloud {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #a5b4fc;
+            cursor: pointer;
+        }
+        .tagcloud:hover {
+            color: #fff;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: #a5b4fc;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: clamp(1.1rem, 2vw, 1.25rem);
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(20, 20, 30, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: left;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(165, 180, 252, 0.4);
+        }
+        .glass-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+        .glass-card h3 {
+            font-size: 1.4rem;
+            color: #a5b4fc;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Grids */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+
+        /* Tags */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .tag {
+            background: rgba(165, 180, 252, 0.15);
+            color: #a5b4fc;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 1px solid rgba(165, 180, 252, 0.3);
+        }
+
+        /* Timeline / List Styles */
+        .list-item {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .list-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .meta {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .meta span {
+            font-weight: 700;
+        }
+
+        /* Contact Details Grid */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .contact-item:hover {
+            background: rgba(165, 180, 252, 0.2);
+            transform: translateY(-3px);
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <!-- Fixed background sequence player -->
+    <canvas id="sequenceCanvas"></canvas>
+    
+    <!-- Scrollable content sections -->
+    <div class="content">
+        <!-- Hero Section -->
+        <div class="section" id="sec-hero">
+            <h1 class="fade-in">Hi, I'm ABHISHEK</h1>
+            <div class="subtitle fade-in" style="transition-delay: 0.1s;">Python Developer | SQL & Database Specialist | Web Developer</div>
+            <p class="fade-in" style="text-align: center; max-width: 800px; margin: 0 auto; margin-top: 1rem; transition-delay: 0.2s;">
+                Welcome to my interactive portfolio experience.
+            </p>
+        </div>
+
+        <!-- Objective & Personal Details -->
+        <div class="section" id="sec-about">
+            <div class="glass-card fade-in">
+                <h2>Career Objective</h2>
+                <p>To secure freelance or remote opportunities where I can utilize my skills in Python, SQL/database management, web development, and MS Office to deliver efficient, high-quality technical solutions and contribute to client success.</p>
+                
+                <h2 style="margin-top: 2.5rem;">Personal Details</h2>
+                <div class="grid-container" style="margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div><strong>Date of Birth:</strong> 20 May 2004</div>
+                    <div><strong>Nationality:</strong> Indian</div>
+                    <div><strong>Marital Status:</strong> Unmarried</div>
+                    <div><strong>Languages:</strong> English, Hindi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills Section with 3D Tag Cloud -->
+        <div class="section" id="sec-skills">
+            <h1 class="fade-in">Technical Skills</h1>
+            <div class="tagcloud-wrapper fade-in" style="transition-delay: 0.2s;">
+                <span class="tagcloud"></span>
+            </div>
+        </div>
+
+        <!-- Experience Section -->
+        <div class="section" id="sec-experience">
+            <h1 class="fade-in">Experience</h1>
+            <div class="grid-container" style="grid-template-columns: 1fr;">
+                <div class="glass-card list-item fade-in">
+                    <div class="meta">
+                        <span>Self-Employed | Remote</span>
+                        <span>2021 – Present</span>
+                    </div>
+                    <h3>Freelance Developer & Technical Specialist</h3>
+                    <p>• Worked on multiple freelance projects involving Python development, SQL/database management, and web development.</p>
+                    <p>• Developed responsive and user-friendly websites.</p>
+                    <p>• Designed and managed databases using SQL.</p>
+                    <p>• Created automation scripts using Python.</p>
+                    <p>• Completed MS Office projects including reports, dashboards, and data analysis.</p>
+                    <p>• Delivered high-quality work with strong client satisfaction.</p>
+                </div>
+                
+                <div class="glass-card list-item fade-in" style="transition-delay: 0.1s;">
+                    <div class="meta">
+                        <span>Royal Computer Class (RCC)</span>
+                        <span>2021 – Present</span>
+                    </div>
+                    <h3>Founder & Owner</h3>
+                    <p>• Established and managing my own computer institute.</p>
+                    <p>• Handling operations along with freelance projects.</p>
+                    <p>• Gained strong practical experience in real-world technical work.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div class="section" id="sec-projects">
+            <h1 class="fade-in">Projects (Freelance)</h1>
+            <div class="grid-container">
+                <div class="glass-card fade-in">
+                    <h3>E-commerce Website</h3>
+                    <p>Built a fully responsive e-commerce website using HTML, CSS, JavaScript, and MySQL.</p>
+                </div>
+                <div class="glass-card fade-in" style="transition-delay: 0.1s;">
+                    <h3>Student Management System</h3>
+                    <p>Developed a Python + MySQL based system to manage student records, fees, and reports.</p>
+                </div>
+                <div class="glass-card fade-in" style="transition-delay: 0.2s;">
+                    <h3>Sales Dashboard</h3>
+                    <p>Created an advanced Excel dashboard for data analysis and visualization.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Education Section -->
+        <div class="section" id="sec-education">
+            <h1 class="fade-in">Education</h1>
+            <div class="glass-card fade-in">
+                <div class="list-item">
+                    <div class="meta"><span>Expected Graduation: June 2026</span></div>
+                    <h3>Bachelor of Arts (B.A.)</h3>
+                    <p style="margin-bottom: 0;">Pursuing</p>
+                </div>
+                <div class="list-item">
+                    <div class="meta"><span>Year: 2023</span></div>
+                    <h3>Class 12th</h3>
+                    <p style="margin-bottom: 0;">CBSE Board</p>
+                </div>
+                <div class="list-item" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
+                    <div class="meta"><span>Year: 2021</span></div>
+                    <h3>Class 10th</h3>
+                    <p style="margin-bottom: 0;">CBSE Board</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="section" id="sec-contact">
+            <h1 class="fade-in">Let's Connect</h1>
+            <p class="fade-in" style="text-align: center; max-width: 800px; margin: 0 auto; transition-delay: 0.1s;">
+                I am dedicated to delivering high-quality work and building long-term client relationships. Let's work together to bring your ideas to life!
+            </p>
+            <div class="contact-grid">
+                <a href="mailto:Kirarabhishek33@gmail.com" class="contact-item fade-in" style="transition-delay: 0.2s;">
+                    <strong>Email</strong>
+                    <span style="font-size: 0.9rem; margin-top: 0.5rem; word-break: break-all;">Kirarabhishek33@gmail.com</span>
+                </a>
+                <a href="tel:9310750420" class="contact-item fade-in" style="transition-delay: 0.3s;">
+                    <strong>Phone</strong>
+                    <span style="font-size: 0.9rem; margin-top: 0.5rem;">+91 9310750420</span>
+                </a>
+                <a href="https://linkedin.com/in/abhishekfreelancer" target="_blank" class="contact-item fade-in" style="transition-delay: 0.4s;">
+                    <strong>LinkedIn</strong>
+                    <span style="font-size: 0.9rem; margin-top: 0.5rem;">abhishekfreelancer</span>
+                </a>
+                <a href="https://github.com/abhishek-dev" target="_blank" class="contact-item fade-in" style="transition-delay: 0.5s;">
+                    <strong>GitHub</strong>
+                    <span style="font-size: 0.9rem; margin-top: 0.5rem;">abhishek-dev</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('sequenceCanvas');
+        const ctx = canvas.getContext('2d');
+        const frameCount = 15;
+        const images = [];
+        let loadedImages = 0;
+
+        // Frame name formatter for images "frame_00_delay-0.067s.png"
+        function padNumber(num) {
+            return num.toString().padStart(2, '0');
+        }
+
+        // Load images
+        for (let i = 0; i < frameCount; i++) {
+            const img = new Image();
+            img.src = `ezgif-split/frame_${padNumber(i)}_delay-0.067s.png`;
+            img.onload = () => {
+                loadedImages++;
+                if (loadedImages === frameCount) {
+                    init();
+                }
+            };
+            images.push(img);
+        }
+
+        // Render specific frame onto the canvas
+        function drawFrame(index) {
+            if (images[index]) {
+                const img = images[index];
+                canvas.width = img.width || 1280;
+                canvas.height = img.height || 720;
+                
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function init() {
+            drawFrame(0);
+        }
+
+        // Connect scroll event to frame index calculation
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const maxScroll = document.body.scrollHeight - window.innerHeight;
+            
+            // Percentage scrolled (0.0 to 1.0)
+            const scrollFraction = Math.min(1, Math.max(0, scrollTop / maxScroll));
+            
+            // Map percentage to specific image frame index
+            const frameIndex = Math.min(frameCount - 1, Math.floor(scrollFraction * frameCount));
+            
+            requestAnimationFrame(() => drawFrame(frameIndex));
+        });
+
+        // Initialize 3D Tag Cloud
+        const mySkills = [
+            'Python', 'SQL', 'MySQL', 'HTML', 'CSS',
+            'JavaScript', 'PHP', 'MS Word', 'MS Excel',
+            'PowerPoint', 'Data Analysis', 'GitHub', 'VS Code',
+            'Management', 'Problem Solving', 'USA'
+        ];
+
+        TagCloud('.tagcloud', mySkills, {
+            radius: window.innerWidth < 768 ? 160 : 300,
+            maxSpeed: 'fast',
+            initSpeed: 'normal',
+            direction: 135,
+            keep: true
+        });
+
+        // Use Intersection Observer for animating text elements
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, { 
+            threshold: 0.1, // Trigger when block is 10% visible 
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        // Observe all fade-in targets
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
